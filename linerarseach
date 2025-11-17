@@ -1,0 +1,66 @@
+.data
+msg1:   .asciiz "Enter 10 integers:\n"
+msg2:   .asciiz "Enter the number to search:\n"
+msg3:   .asciiz "Number found at index: "
+msg4:   .asciiz "Number not found.\n"
+.align 2
+array:  .space 40
+
+.text
+.globl main
+
+main:
+    li $v0, 4
+    la $a0, msg1
+    syscall
+
+    la $t0, array
+    li $t1, 10
+
+read_loop:
+    beq $t1, $zero, read_key
+    li $v0, 5
+    syscall
+    sw $v0, 0($t0)
+    addi $t0, $t0, 4
+    addi $t1, $t1, -1
+    j read_loop
+
+read_key:
+    li $v0, 4
+    la $a0, msg2
+    syscall
+
+    li $v0, 5
+    syscall
+    move $t7, $v0      # key to search
+
+    la $t0, array
+    li $t1, 0          # index counter
+
+search_loop:
+    li $t2, 10
+    beq $t1, $t2, not_found
+    lw $t3, 0($t0)
+    beq $t3, $t7, found
+    addi $t0, $t0, 4
+    addi $t1, $t1, 1
+    j search_loop
+
+found:
+    li $v0, 4
+    la $a0, msg3
+    syscall
+    li $v0, 1
+    move $a0, $t1
+    syscall
+    j exit
+
+not_found:
+    li $v0, 4
+    la $a0, msg4
+    syscall
+
+exit:
+    li $v0, 10
+    syscall

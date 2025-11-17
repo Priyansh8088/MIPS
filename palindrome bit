@@ -1,0 +1,47 @@
+.data
+msg1:   .asciiz "Enter a 32-bit integer:\n"
+yes:    .asciiz "Yes, a palindrome\n"
+no:     .asciiz "No, not a palindrome\n"
+
+.text
+.globl main
+
+main:
+    li $v0, 4
+    la $a0, msg1
+    syscall
+
+    li $v0, 5
+    syscall
+    move $t0, $v0      # number input
+
+    li $t1, 0           
+    li $t2, 32          
+
+reverse_loop:
+    beq $t2, $zero, check
+    andi $t3, $t0, 1    
+    sll $t1, $t1, 1
+    or $t1, $t1, $t3
+    srl $t0, $t0, 1
+    addi $t2, $t2, -1
+    j reverse_loop
+
+check:
+    beq $t1, $v0, palindrome
+    j not_palindrome
+
+palindrome:
+    li $v0, 4
+    la $a0, yes
+    syscall
+    j exit
+
+not_palindrome:
+    li $v0, 4
+    la $a0, no
+    syscall
+
+exit:
+    li $v0, 10
+    syscall

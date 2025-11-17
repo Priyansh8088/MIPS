@@ -1,0 +1,70 @@
+.data
+array:  .space 32              # space for 8 integers (4 bytes each)
+msg1:   .asciiz "Enter 8 integers:\n"
+
+.text
+.globl main
+
+main:
+  
+    li $v0, 4
+    la $a0, msg1
+    syscall
+
+
+    la $t0, array  
+    li  $t1, 8       
+
+read_loop:
+    beq $t1, $zero, process  
+
+    li $v0, 5          
+    syscall
+    sw $v0, 0($t0)    
+
+    addi $t0, $t0, 4  
+    addi $t1, $t1, -1  
+    j read_loop
+
+
+process:
+    la $t0, array    
+    li $t1, 0         
+    li $t2, 0        
+
+loop_process:
+    li $t3, 8
+    beq $t1, $t3, print_result   
+
+    lw $t4, 0($t0)     
+
+    andi $t5, $t1, 1
+    bne $t5, $zero, skip_check   
+
+
+    bgtz $t4, inc_count
+
+skip_check:
+    addi $t0, $t0, 4   
+    addi $t1, $t1, 1   
+    j loop_process
+
+
+inc_count:
+    addi $t2, $t2, 1
+    j skip_check
+
+
+print_result:
+    li $v0, 34       
+    move $a0, $t2
+    syscall
+
+
+    li $v0, 11
+    li $a0, 'H'
+    syscall
+
+
+    li $v0, 10
+    syscall

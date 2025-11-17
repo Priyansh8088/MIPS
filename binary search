@@ -1,0 +1,78 @@
+.data
+msg1:   .asciiz "Enter 10 sorted integers:\n"
+msg2:   .asciiz "Enter the number to search:\n"
+msg3:   .asciiz "Number found at index: "
+msg4:   .asciiz "Number not found.\n"
+.align 2
+array:  .space 40
+
+.text
+.globl main
+
+main:
+    li $v0, 4
+    la $a0, msg1
+    syscall
+
+    la $t0, array
+    li $t1, 10
+
+read_loop:
+    beq $t1, $zero, read_key
+    li $v0, 5
+    syscall
+    sw $v0, 0($t0)
+    addi $t0, $t0, 4
+    addi $t1, $t1, -1
+    j read_loop
+
+read_key:
+    li $v0, 4
+    la $a0, msg2
+    syscall
+
+    li $v0, 5
+    syscall
+    move $t7, $v0      # key to search
+
+    la $t0, array
+    li $t1, 0          # low index
+    li $t2, 9          # high index
+
+binary_search:
+    bgt $t1, $t2, not_found
+    add $t3, $t1, $t2
+    sra $t3, $t3, 1    # mid = (low+high)/2
+    sll $t4, $t3, 2
+    la $t5, array
+    add $t5, $t5, $t4
+    lw $t6, 0($t5)     # array[mid]
+
+    beq $t6, $t7, found
+    slt $t8, $t7, $t6
+    bne $t8, $zero, go_left
+    addi $t1, $t3, 1
+    j binary_search
+
+go_left:
+    addi $t2, $t3, -1
+    j binary_search
+
+found:
+    li $v0, 4
+    la $a0, msg3
+    syscall
+
+    li $v0, 1
+    move $a0, $t3
+    syscall
+    j exit
+
+not_found:
+    li $v0, 4
+    la $a0, msg4
+    syscall
+
+exit:
+    li $v0, 10
+    syscall
